@@ -1,31 +1,54 @@
-# AI Support SaaS — Development Bundle
+# AI Support SaaS — Development Bundle (Fixed)
 
-This bundle contains a minimal, ready-to-run development scaffold for the AI Support SaaS MVP.
-
-## What's included
-- api/: FastAPI minimal app (dev placeholders)
-- worker/: simple worker script (placeholder)
-- db/schema.sql: PostgreSQL schema with pgvector ext
+This fixed bundle is intended to run on a development server with Docker Compose.
+It includes:
+- api/: FastAPI dev app + widget
+- worker/: dev worker placeholder
+- db/schema.sql: will be applied automatically by the Postgres container on first boot
+- nginx/: nginx config to serve dashboard and proxy /api/
 - dashboard/: static HTML placeholder
-- widget/: widget loader script
-- roadmap/: HTML roadmap & docs
-- postman/: Postman collection for quick testing
-- docker-compose.yml: brings up api, worker, db, redis, nginx
+- .env.example: copy to .env before running
+- docker-compose.yml: uses ankane/pgvector image for pgvector support
 
-## Quick start (development)
-1. Ensure Docker & Docker Compose are installed.
-2. From the project root run:
+## Quick Start (development)
+
+1. Copy repository to your development server.
+2. At project root copy environment example:
+   ```bash
+   cp .env.example .env
    ```
-   docker compose up --build
+   Then edit `.env` if needed (add OPENAI_API_KEY when testing LLM features).
+3. Start containers:
+   ```bash
+   docker compose up --build -d
    ```
-3. Check API: http://localhost:8080/health
-4. Load dashboard: open dashboard/index.html locally (or serve it)
+4. Check logs if something fails:
+   ```bash
+   docker compose logs -f api
+   docker compose logs -f db
+   ```
+5. API health:
+   - http://localhost:8080/health
+6. Dashboard (served by nginx):
+   - http://localhost/dashboard/
+7. Widget test:
+   - Open dashboard and follow snippet to include script `/api/widget.js` on any page, or open iframe at `/api/widget/frame`.
 
-## Notes
-- This is a DEVELOPMENT bundle. It uses default passwords and placeholders.
-- Before using in production replace placeholders:
-  - Implement real auth + password hashing + JWT
-  - Use migrations (Alembic)
-  - Integrate OpenAI or your embedding provider
-  - Switch to managed Postgres/Redis for production
+## Common Issues
 
+- `.env not found`:
+  - Ensure you copied `.env.example` to `.env` in the project root.
+- `pgvector` not available:
+  - We use `ankane/pgvector:latest` which includes pgvector extension.
+- Schema not applied:
+  - The schema `db/schema.sql` is mounted to `/docker-entrypoint-initdb.d/01_schema.sql` and will be executed only on first initialization of the DB volume. To force re-run, remove the `pgdata` volume:
+    ```bash
+    docker compose down -v
+    docker compose up --build
+    ```
+- Ports already in use:
+  - Ensure ports 80, 8080, 5432, 6379 are free.
+
+## Next steps
+- Replace dev placeholders with real implementations (auth, DB ORM, ingestion worker that creates chunks and embeddings).
+- Add Alembic migrations, tests, and CI pipeline for production readiness.

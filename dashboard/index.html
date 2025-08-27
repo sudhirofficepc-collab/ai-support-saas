@@ -2,29 +2,23 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>AI Support SaaS - Dashboard (Dev)</title>
+  <title>AI Support SaaS — Dashboard (Dev)</title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <style>
     body { font-family: Inter, system-ui, -apple-system, Arial; padding: 24px; background:#f7fafc; color:#111;}
     .card { background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 6px 18px rgba(2,6,23,0.06); max-width:900px; margin: 16px auto;}
     h1{margin:0 0 8px 0;}
-    pre { background:#0f172a; color:#d1fae5; padding:12px; border-radius:8px; overflow:auto;}
+    code{background:#eee;padding:2px 6px;border-radius:4px;}
   </style>
 </head>
 <body>
   <div class="card">
     <h1>AI Support SaaS — Dashboard (Dev)</h1>
-    <p>This is a static placeholder for the React dashboard. During development, replace with React app in <code>apps/dashboard</code>.</p>
-    <h3>Quick Links</h3>
-    <ul>
-      <li><a href="/health">API Health</a></li>
-    </ul>
-
-    <h3>How to use</h3>
-    <ol>
-      <li>Start docker compose: <code>docker compose up --build</code></li>
-      <li>Open <code>http://localhost:8080/health</code> for API health.</li>
-    </ol>
+    <p>This is a static placeholder. The API is proxied at <code>/api/</code>.</p>
+    <p>To access API health: <a href="/api/health">/api/health</a></p>
+    <h3>Widget test</h3>
+    <p>Add this snippet to any page to test the widget loader:</p>
+    <pre><code>&lt;script src="/api/widget.js" data-tenant="dev-tenant-pk"&gt;&lt;/script&gt;</code></pre>
   </div>
 </body>
 </html>

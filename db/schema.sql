@@ -1,7 +1,7 @@
--- PostgreSQL schema for AI Support SaaS MVP (dev)
--- Run: psql -U postgres -d ai_support -f schema.sql
+-- DB schema for AI Support SaaS MVP
+-- This will be executed on first container start via docker-init scripts
 
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE tenants (
@@ -16,7 +16,7 @@ CREATE TABLE tenants (
 CREATE TABLE users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id UUID REFERENCES tenants(id) ON DELETE CASCADE,
-  email CITEXT UNIQUE NOT NULL,
+  email TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
   role TEXT DEFAULT 'admin',
   created_at TIMESTAMPTZ DEFAULT now()
@@ -53,8 +53,9 @@ CREATE TABLE chunks (
   embedding vector(1536)
 );
 
-CREATE INDEX ON chunks USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
-CREATE INDEX ON chunks (tenant_id);
+-- ivfflat index for pgvector
+CREATE INDEX IF NOT EXISTS chunks_embedding_idx ON chunks USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
+CREATE INDEX IF NOT EXISTS chunks_tenant_idx ON chunks (tenant_id);
 
 CREATE TABLE conversations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

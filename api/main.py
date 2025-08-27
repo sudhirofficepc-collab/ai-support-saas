@@ -1,35 +1,35 @@
-from fastapi import FastAPI, HTTPException, Depends
-from pydantic import BaseModel
-import uvicorn
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse, FileResponse, HTMLResponse
 import os
 
 app = FastAPI(title="AI Support SaaS - API (dev)")
 
-# Simple in-memory example for dev usage
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@db:5432/ai_support")
-
-class RegisterIn(BaseModel):
-    email: str
-    password: str
-    org_name: str
-
-@app.post("/auth/register")
-async def register(payload: RegisterIn):
-    # NOTE: Replace with real DB + password hashing in production
-    return {"status": "ok", "message": "register endpoint (dev). Store user in DB in real implementation."}
-
-@app.get("/health")
+@app.get('/health')
 async def health():
-    return {"status": "ok"}
+    return {'status': 'ok'}
 
-@app.post("/chat")
-async def chat(message: dict):
-    msg = message.get("message")
-    if not msg:
-        raise HTTPException(status_code=400, detail="message required")
-    # Dev placeholder: echo with stub citation
-    answer = f"DEV-ECHO: I received: {msg}"
-    return {"conversation_id": "dev-conv-1", "answer": answer, "citations": [{"title":"Dev doc","uri":"https://example.com/dev"}], "confidence": 0.6}
+@app.post('/auth/register')
+async def register(payload: dict):
+    # Dev placeholder - persist to DB in full implementation
+    return {'status': 'ok', 'message': 'register endpoint (dev placeholder)'}
 
-if __name__ == '__main__':
-    uvicorn.run("main:app", host="0.0.0.0", port=8080, reload=True)
+@app.post('/chat')
+async def chat(payload: dict):
+    message = payload.get('message') if isinstance(payload, dict) else None
+    if not message:
+        raise HTTPException(status_code=400, detail='message required')
+    # Simple dev echo + fake citation
+    answer = f"DEV ECHO: {message}"
+    return {'conversation_id': 'dev-1', 'answer': answer, 'citations': [{'title': 'Dev doc', 'uri': 'https://example.com'}], 'confidence': 0.5}
+
+# Serve widget.js for dev demo
+@app.get('/widget.js')
+async def widget_js():
+    path = os.path.join(os.path.dirname(__file__), 'widget.js')
+    return FileResponse(path, media_type='application/javascript')
+
+# Minimal widget frame (iframe) for demo
+@app.get('/widget/frame')
+async def widget_frame():
+    html = """<!doctype html><html><body style='font-family:Arial;padding:12px;'><h3>Widget (Dev)</h3><div id='chat'>This is a dev widget. Try POST /api/chat</div></body></html>"""
+    return HTMLResponse(content=html)
